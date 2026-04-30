@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DishDecide</title>
+  <link rel="stylesheet" href="assets/inter/400.css">
+  <link rel="stylesheet" href="assets/inter/500.css">
+  <link rel="stylesheet" href="assets/inter/600.css">
+  <link rel="stylesheet" href="assets/inter/700.css">
+  <link rel="stylesheet" href="assets/phosphor-icons/regular/style.css">
+  <link rel="stylesheet" href="assets/phosphor-icons/fill/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Desktop Sidebar -->
+    <nav class="sidebar">
+      <div class="logo">
+        <i class="ph-fill ph-fork-knife"></i>
+        <span>DishDecide</span>
+      </div>
+      <div class="nav-links">
+        <a href="#" class="nav-item active" data-target="home-view">
+          <i class="ph ph-house"></i> Home
+        </a>
+        <a href="#" class="nav-item" data-target="explore-view">
+          <i class="ph ph-compass"></i> Explore
+        </a>
+        <a href="#" class="nav-item" data-target="budget-view">
+          <i class="ph ph-wallet"></i> Budget Tracker
+        </a>
+        <a href="#" class="nav-item" data-target="saved-view">
+          <i class="ph ph-heart"></i> Favorites
+        </a>
+      </div>
+      <div class="profile-preview">
+        <div class="avatar">S</div>
+        <div class="info">
+          <span class="name">Student</span>
+          <span class="role">Smart Campus Dining</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Top Header (Visible only on mobile) -->
+    <header class="mobile-header">
+      <div class="logo">
+        <i class="ph-fill ph-fork-knife"></i>
+        <span>DishDecide</span>
+      </div>
+      <div class="actions">
+        <button class="icon-btn btn-notification"><i class="ph ph-bell"></i></button>
+        <div class="avatar-small">S</div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content">
+      
+      <!-- Loading Overlay -->
+      <div id="loading-overlay" class="hidden">
+        <div class="spinner"></div>
+        <p>Finding your perfect meal...</p>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="hidden">Message</div>
+
+      <!-- HOME VIEW -->
+      <section id="home-view" class="view active">
+        <header class="desktop-header">
+          <div class="search-container" style="position:relative;">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Search food or café...">
+            <div id="search-results" class="search-dropdown hidden"></div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn btn-notification"><i class="ph ph-bell"></i></button>
+            <div class="avatar-small">S</div>
+          </div>
+        </header>
+
+        <div class="welcome-section">
+          <h1>Welcome back, Student <span class="wave">👋</span></h1>
+          <p class="subtitle">Smart Campus Food Assistant</p>
+        </div>
+
+        <div class="quick-filters">
+          <button id="btn-filter-moderate" class="filter-chip"><i class="ph-fill ph-money"></i> Moderate</button>
+          <button id="btn-filter-medium" class="filter-chip"><i class="ph-fill ph-pepper"></i> Medium</button>
+          <button id="btn-filter-special" class="filter-chip"><i class="ph-fill ph-star"></i> Special</button>
+        </div>
+
+        <button id="btn-get-recommendation" class="primary-btn btn-large pulse">
+          <i class="ph-fill ph-magic-wand"></i> Get Recommendation
+        </button>
+
+        <!-- Result Card Area -->
+        <div id="result-card-container" class="hidden">
+          <div class="result-card">
+            <div class="card-image-wrapper">
+              <span class="badge" id="res-badge">Chef's Choice</span>
+              <img id="res-image" src="" alt="Food">
+              <div class="price-tag" id="res-price">0 ETB</div>
+            </div>
+            <div class="card-content">
+              <h2 id="res-name">Dish Name</h2>
+              
+              <div class="why-box">
+                <span class="why-title">WHY THIS?</span>
+                <p id="res-why">Explanation...</p>
+              </div>
+
+              <div class="tags-container" id="res-tags">
+                <!-- Dynamically populated -->
+              </div>
+              
+              <div class="info-row">
+                <span><i class="ph-fill ph-map-pin"></i> <span id="res-location">Location</span></span>
+                <span><i class="ph-fill ph-phone"></i> <span id="res-phone">09000000</span></span>
+              </div>
+
+              <div class="action-buttons">
+                <button id="btn-add-favorite" class="outline-btn">
+                  <i class="ph ph-heart"></i> Add to Favorites
+                </button>
+                <button id="btn-try-another" class="outline-btn">
+                  <i class="ph ph-arrows-clockwise"></i> Try Another
+                </button>
+              </div>
+              <button id="btn-i-ate-this" class="primary-btn btn-full">
+                <i class="ph-fill ph-check-circle"></i> I Ate This
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget Summary -->
+        <div class="budget-summary card">
+          <div class="card-header">
+            <h3><i class="ph-fill ph-wallet"></i> Monthly Food Budget</h3>
+          </div>
+          <div class="budget-stats">
+            <div class="stat">
+              <span class="label">Remaining Budget</span>
+              <span class="value" id="dash-remaining">0 ETB</span>
+            </div>
+            <div class="stat right">
+              <span class="label">Daily Suggestion</span>
+              <span class="value accent" id="dash-daily">0 ETB</span>
+            </div>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="dash-progress"></div>
+          </div>
+          <div class="budget-footer">
+            <span id="dash-used-text">Used: 0 ETB</span>
+            <span id="dash-limit-text">Limit: 0 ETB</span>
+          </div>
+          <div id="budget-warning" class="warning-box hidden">
+            <i class="ph-fill ph-warning"></i>
+            <p id="budget-warning-text">You may exceed budget this week based on recent spending.</p>
+          </div>
+        </div>
+
+        <!-- Smart Insights -->
+        <div class="insights-section">
+          <h3>Smart Insights</h3>
+          <div class="insights-grid">
+            <div class="insight-card" id="insight-cheap">
+              <div class="insight-image-wrapper">
+                <img id="insight-cheap-img" src="" alt="Cheap meal">
+              </div>
+              <div class="details">
+                <span class="title">Best Cheap Meal</span>
+                <span class="desc" id="insight-cheap-desc">Loading...</span>
+                <span class="insight-price" id="insight-cheap-price">0 ETB</span>
+              </div>
+            </div>
+            <div class="insight-card" id="insight-trending">
+              <div class="insight-image-wrapper">
+                <img id="insight-trending-img" src="" alt="Trending meal">
+              </div>
+              <div class="details">
+                <span class="title">Trending Near You</span>
+                <span class="desc" id="insight-trending-desc">Loading...</span>
+                <span class="insight-price" id="insight-trending-price">0 ETB</span>
+              </div>
+            </div>
+            <div class="insight-card" id="insight-groups">
+              <div class="insight-image-wrapper">
+                <img id="insight-groups-img" src="" alt="Group meal">
+              </div>
+              <div class="details">
+                <span class="title">Good For Groups</span>
+                <span class="desc" id="insight-groups-desc">Loading...</span>
+                <span class="insight-price" id="insight-groups-price">0 ETB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPLORE VIEW -->
+      <section id="explore-view" class="view">
+        <h1>Explore Menu</h1>
+        <div class="explore-grid" id="explore-grid">
+          <!-- Dynamically populated list of all meals -->
+        </div>
+      </section>
+
+      <!-- BUDGET TRACKER VIEW -->
+      <section id="budget-view" class="view">
+        <h1>Budget Tracker</h1>
+        <div class="card p-lg">
+          <h2>Set Your Monthly Budget</h2>
+          <p class="text-muted">Enter your total budget for food this month to get smart spending suggestions.</p>
+          <div class="input-group">
+            <span class="prefix">ETB</span>
+            <input type="number" id="budget-input" placeholder="e.g. 1500">
+          </div>
+          <button id="btn-save-budget" class="primary-btn mt-md">Save Budget</button>
+        </div>
+
+        <div class="card mt-lg" id="budget-details-card" class="hidden">
+           <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- SAVED VIEW -->
+      <section id="saved-view" class="view">
+        <h1>Favorites</h1>
+        <div id="favorites-empty" class="empty-state">
+          <i class="ph ph-heart-break"></i>
+          <p>No favorite meals yet. Explore and save some!</p>
+        </div>
+        <div class="explore-grid" id="favorites-grid">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav">
+      <a href="#" class="nav-item active" data-target="home-view">
+        <i class="ph ph-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="#" class="nav-item" data-target="explore-view">
+        <i class="ph ph-compass"></i>
+        <span>Explore</span>
+      </a>
+      <a href="#" class="nav-item" data-target="budget-view">
+        <i class="ph ph-wallet"></i>
+        <span>Budget</span>
+      </a>
+      <a href="#" class="nav-item" data-target="saved-view">
+        <i class="ph ph-heart"></i>
+        <span>Saved</span>
+      </a>
+    </nav>
+
+    <!-- RECOMMENDATION MODAL FLOW -->
+    <div id="rec-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <button class="close-modal" id="btn-close-rec"><i class="ph ph-x"></i></button>
+        
+        <div class="progress-indicator">
+          <div class="step active" id="dot-1"></div>
+          <div class="step" id="dot-2"></div>
+          <div class="step" id="dot-3"></div>
+          <div class="step" id="dot-4"></div>
+        </div>
+
+        <!-- Step 1: Diet -->
+        <div id="rec-step-1" class="rec-step">
+          <h2>Diet?</h2>
+          <p class="fun-text">Smart people let apps decide their food.</p>
+          
+          <div class="option-card" onclick="selectRec('diet', 'Fasting')">
+            <div class="icon-part"><i class="ph-fill ph-plant"></i></div>
+            <div class="text-part">
+              <h3>Fasting</h3>
+              <p>Plant-based, no animal products.</p>
+            </div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+
+          <div class="option-card" onclick="selectRec('diet', 'Non-Fasting')">
+            <div class="icon-part"><i class="ph-fill ph-hamburger"></i></div>
+            <div class="text-part">
+              <h3>Non-Fasting</h3>
+              <p>Bring on the meat and dairy.</p>
+            </div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+        </div>
+
+        <!-- Step 2: Time -->
+        <div id="rec-step-2" class="rec-step hidden">
+          <h2>When are you eating?</h2>
+          <p class="fun-text">Decisions are hard... but food shouldn't be!</p>
+          
+          <div class="option-card" onclick="selectRec('time', 'Breakfast')">
+            <div class="icon-part"><i class="ph-fill ph-sun"></i></div>
+            <div class="text-part"><h3>Breakfast</h3></div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+          <div class="option-card" onclick="selectRec('time', 'Lunch')">
+            <div class="icon-part"><i class="ph-fill ph-sun-horizon"></i></div>
+            <div class="text-part"><h3>Lunch</h3></div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+          <div class="option-card" onclick="selectRec('time', 'Dinner')">
+            <div class="icon-part"><i class="ph-fill ph-moon"></i></div>
+            <div class="text-part"><h3>Dinner</h3></div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+          <div class="option-card" onclick="selectRec('time', 'Snacks')">
+            <div class="icon-part"><i class="ph-fill ph-cookie"></i></div>
+            <div class="text-part"><h3>Snacks</h3></div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+        </div>
+
+        <!-- Step 3: Budget -->
+        <div id="rec-step-3" class="rec-step hidden">
+          <h2>Budget?</h2>
+          <p class="fun-text">You came for food, not stress!</p>
+          
+          <div class="option-card" onclick="selectRec('budget', 'Simple')">
+            <div class="icon-part"><i class="ph-fill ph-coin"></i></div>
+            <div class="text-part">
+              <h3>Simple</h3>
+              <p>Under 50 ETB</p>
+            </div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+          <div class="option-card" onclick="selectRec('budget', 'Moderate')">
+            <div class="icon-part"><i class="ph-fill ph-coins"></i></div>
+            <div class="text-part">
+              <h3>Moderate</h3>
+              <p>50 - 150 ETB</p>
+            </div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+          <div class="option-card" onclick="selectRec('budget', 'Special')">
+            <div class="icon-part"><i class="ph-fill ph-star"></i></div>
+            <div class="text-part">
+              <h3>Special <span class="badge-small">TREAT</span></h3>
+              <p>Over 150 ETB</p>
+            </div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+        </div>
+
+        <!-- Step 4: Group -->
+        <div id="rec-step-4" class="rec-step hidden">
+          <h2>Eating alone or with others?</h2>
+          <p class="fun-text">We'll tailor the recommendations based on your party size.</p>
+          
+          <div class="option-card" onclick="selectRec('group', 'Individual')">
+            <div class="icon-part"><i class="ph-fill ph-user"></i></div>
+            <div class="text-part">
+              <h3>Just Me</h3>
+              <p>Quick bites, solo dining.</p>
+            </div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+          <div class="option-card" onclick="selectRec('group', 'Group')">
+            <div class="icon-part"><i class="ph-fill ph-users"></i></div>
+            <div class="text-part">
+              <h3>With Others</h3>
+              <p>Shareable plates, group voting.</p>
+            </div>
+            <div class="radio-part"><div class="radio-circle"></div></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-rec-back" class="text-btn hidden">Back</button>
+          <button id="btn-rec-next" class="primary-btn btn-full" disabled>Continue <i class="ph ph-arrow-right"></i></button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
