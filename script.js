@@ -6,6 +6,13 @@ const state = {
     spent: 0
   },
   favorites: [],
+  behavior: {
+    usageCount: 0,
+    mealsEaten: 0,
+    preferredDiet: null,
+    preferredBudget: null
+  },
+  avatar: 'S',
   recFlow: {
     step: 0,
     diet: null,
@@ -49,12 +56,21 @@ const dishes = [
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
   loadData();
+  
+  // Track usage
+  state.behavior.usageCount++;
+  saveData();
+
   setupNavigation();
   setupEventListeners();
   renderExploreGrid();
   updateBudgetUI();
   updateFavoritesUI();
   updateSmartInsights();
+  
+  // New Initializers
+  updateGreeting();
+  updateAvatarUI();
 });
 
 // Load from LocalStorage
@@ -64,12 +80,20 @@ function loadData() {
 
   const savedFavs = localStorage.getItem('dd_favs');
   if (savedFavs) state.favorites = JSON.parse(savedFavs);
+
+  const savedBehavior = localStorage.getItem('dd_behavior');
+  if (savedBehavior) state.behavior = JSON.parse(savedBehavior);
+
+  const savedAvatar = localStorage.getItem('dd_avatar');
+  if (savedAvatar) state.avatar = savedAvatar;
 }
 
 // Save to LocalStorage
 function saveData() {
   localStorage.setItem('dd_budget', JSON.stringify(state.budget));
   localStorage.setItem('dd_favs', JSON.stringify(state.favorites));
+  localStorage.setItem('dd_behavior', JSON.stringify(state.behavior));
+  localStorage.setItem('dd_avatar', state.avatar);
 }
 
 // Toast notification
@@ -127,8 +151,13 @@ function setupEventListeners() {
     
     // Add to spent
     state.budget.spent += state.currentRecommendation.price;
+    
+    // Update behavior
+    state.behavior.mealsEaten++;
+    
     saveData();
     updateBudgetUI();
+    updateGreeting();
     showToast(`Added ${state.currentRecommendation.price} ETB to your expenses.`);
     document.getElementById('result-card-container').classList.add('hidden');
   });
@@ -223,6 +252,36 @@ function setupEventListeners() {
   document.getElementById('btn-filter-moderate').addEventListener('click', () => applyQuickFilter('Moderate'));
   document.getElementById('btn-filter-medium').addEventListener('click', () => applyQuickFilter('Medium'));
   document.getElementById('btn-filter-special').addEventListener('click', () => applyQuickFilter('Special'));
+
+  // Avatar Listeners
+  const avatarElements = ['desktop-sidebar-avatar', 'mobile-header-avatar', 'desktop-header-avatar'];
+  avatarElements.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) {
+      el.addEventListener('click', () => {
+        document.getElementById('avatar-modal').classList.remove('hidden');
+        renderAvatarSelection();
+      });
+    }
+  });
+
+  document.getElementById('btn-close-avatar').addEventListener('click', () => {
+    document.getElementById('avatar-modal').classList.add('hidden');
+  });
+
+  document.querySelectorAll('.avatar-option').forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      const selected = e.target.getAttribute('data-avatar');
+      state.avatar = selected;
+      saveData();
+      updateAvatarUI();
+      renderAvatarSelection();
+      showToast('Avatar updated!');
+      setTimeout(() => {
+        document.getElementById('avatar-modal').classList.add('hidden');
+      }, 300);
+    });
+  });
 }
 
 // Notifications logic
@@ -355,6 +414,12 @@ function updateRecUI() {
 
 function calculateRecommendation() {
   const { time, diet, budget, group } = state.recFlow;
+
+  // Track behavior
+  if (diet) state.behavior.preferredDiet = diet;
+  if (budget) state.behavior.preferredBudget = budget;
+  saveData();
+  updateGreeting();
 
   // Smart matching logic with fallbacks
   let filtered = dishes.filter(d => 
@@ -571,4 +636,67 @@ window.toggleFavorite = function(id) {
       favBtn.innerHTML = `<i class="ph ph-heart"></i> Add to Favorites`;
     }
   }
+}
+
+// --- PERSONALIZATION & AVATAR ---
+
+function updateAvatarUI() {
+  const avatarElements = ['desktop-sidebar-avatar', 'mobile-header-avatar', 'desktop-header-avatar'];
+  
+  avatarElements.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) {
+      el.innerText = state.avatar;
+    }
+  });
+}
+
+function renderAvatarSelection() {
+  document.querySelectorAll('.avatar-option').forEach(opt => {
+    if(opt.getAttribute('data-avatar') === state.avatar) {
+      opt.classList.add('selected');
+    } else {
+      opt.classList.remove('selected');
+    }
+  });
+}
+
+function updateGreeting() {
+  const b = state.behavior;
+  const titleEl = document.getElementById('welcome-text');
+  const subEl = document.getElementById('welcome-subtext');
+  
+  if(!titleEl || !subEl) return;
+
+  // Fade out for smooth transition
+  titleEl.style.opacity = '0';
+  subEl.style.opacity = '0';
+
+  setTimeout(() => {
+    let greeting = "Welcome back, Student <span class=\"wave\">👋</span>";
+    
+    if (b.mealsEaten >= 5 && state.budget.limit > 0 && state.budget.spent <= state.budget.limit) {
+      greeting = "You're great at saving money lately 👏";
+    } else if (b.preferredDiet === 'Fasting') {
+      greeting = "Fasting mode on — we've got you 🌱";
+    } else if (b.preferredBudget === 'Simple') {
+      greeting = "Welcome back, budget master 💰";
+    } else if (b.usageCount > 5 && b.mealsEaten === 0) {
+      greeting = "Exploring new meals again? Nice 😄";
+    } else if (b.usageCount % 3 === 0) {
+      greeting = "Hungry again? Let's find something great 🍽️";
+    }
+
+    titleEl.innerHTML = greeting;
+    
+    if (b.mealsEaten > 0) {
+      subEl.innerText = `You've logged ${b.mealsEaten} meal${b.mealsEaten > 1 ? 's' : ''} so far.`;
+    } else {
+      subEl.innerText = "Smart Campus Food Assistant";
+    }
+
+    // Fade back in
+    titleEl.style.opacity = '1';
+    subEl.style.opacity = '1';
+  }, 300);
 }
