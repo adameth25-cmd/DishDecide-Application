@@ -447,6 +447,76 @@ button {
 .input-group .prefix { font-weight: 600; color: var(--text-muted); margin-right: 8px; border-right: 1px solid var(--border); padding-right: 8px; }
 .input-group input { border: none; background: transparent; outline: none; font-size: 1.1rem; width: 100%; color: var(--text-main); }
 
+/* Budget Tracker — Button Row & History */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn-row .outline-btn { flex: 1; min-width: 130px; justify-content: center; }
+
+.danger-btn {
+  border-color: #fecaca !important;
+  color: #b91c1c !important;
+  background-color: #fff5f5 !important;
+}
+.danger-btn:hover {
+  background-color: #fee2e2 !important;
+  border-color: #f87171 !important;
+}
+
+.history-section {
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.history-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-main);
+}
+.history-header h3 i { color: var(--primary); }
+
+.clear-btn {
+  color: #b91c1c !important;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+}
+.clear-btn:hover { color: #7f1d1d !important; background: #fee2e2; border-radius: 8px; }
+
+.history-list { display: flex; flex-direction: column; gap: 2px; }
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+}
+.history-row:nth-child(odd) { background: var(--bg-color); }
+.history-row:hover { background: var(--primary-light); }
+
+.history-info { display: flex; flex-direction: column; gap: 2px; }
+.history-name { font-weight: 600; font-size: 0.9rem; color: var(--text-main); }
+.history-meta { font-size: 0.75rem; color: var(--text-muted); }
+.history-price { font-weight: 700; font-size: 0.95rem; color: #dc2626; white-space: nowrap; }
+
+.history-empty {
+  text-align: center;
+  padding: 28px 0;
+  color: var(--text-muted);
+}
+.history-empty i { font-size: 2rem; display: block; margin-bottom: 8px; color: var(--border); }
+.history-empty p { font-size: 0.875rem; }
+
 /* Animations */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }

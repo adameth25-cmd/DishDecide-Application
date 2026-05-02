@@ -6,6 +6,7 @@ const state = {
     spent: 0
   },
   favorites: [],
+  expenseHistory: [],
   behavior: {
     usageCount: 0,
     mealsEaten: 0,
@@ -86,6 +87,9 @@ function loadData() {
 
   const savedAvatar = localStorage.getItem('dd_avatar');
   if (savedAvatar) state.avatar = savedAvatar;
+
+  const savedHistory = localStorage.getItem('dd_expense_history');
+  if (savedHistory) state.expenseHistory = JSON.parse(savedHistory);
 }
 
 // Save to LocalStorage
@@ -94,6 +98,7 @@ function saveData() {
   localStorage.setItem('dd_favs', JSON.stringify(state.favorites));
   localStorage.setItem('dd_behavior', JSON.stringify(state.behavior));
   localStorage.setItem('dd_avatar', state.avatar);
+  localStorage.setItem('dd_expense_history', JSON.stringify(state.expenseHistory));
 }
 
 // Toast notification
@@ -152,6 +157,14 @@ function setupEventListeners() {
     // Add to spent
     state.budget.spent += state.currentRecommendation.price;
     
+    // Record expense history
+    state.expenseHistory.unshift({
+      name: state.currentRecommendation.name,
+      price: state.currentRecommendation.price,
+      time: state.currentRecommendation.time,
+      date: new Date().toISOString()
+    });
+
     // Update behavior
     state.behavior.mealsEaten++;
     
@@ -526,6 +539,28 @@ function updateBudgetUI() {
     
     const detailsCard = document.getElementById('budget-details-card');
     detailsCard.classList.remove('hidden');
+
+    // Build history rows HTML
+    let historyHTML = '';
+    if (state.expenseHistory.length === 0) {
+      historyHTML = `<div class="history-empty"><i class="ph ph-receipt"></i><p>No expenses logged yet.</p></div>`;
+    } else {
+      historyHTML = state.expenseHistory.map((entry, i) => {
+        const d = new Date(entry.date);
+        const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="history-row">
+            <div class="history-info">
+              <span class="history-name">${entry.name}</span>
+              <span class="history-meta">${entry.time} &bull; ${dateStr} at ${timeStr}</span>
+            </div>
+            <span class="history-price">-${entry.price} ETB</span>
+          </div>
+        `;
+      }).join('');
+    }
+
     detailsCard.innerHTML = `
       <h3>Current Cycle Overview</h3>
       <div class="budget-stats mt-md">
@@ -538,7 +573,18 @@ function updateBudgetUI() {
           <span class="value accent">${remaining} ETB</span>
         </div>
       </div>
-      <button class="outline-btn mt-md" onclick="resetExpenses()">Reset Expenses</button>
+      <div class="btn-row mt-md">
+        <button class="outline-btn" onclick="resetExpenses()"><i class="ph ph-arrow-counter-clockwise"></i> Reset Expenses</button>
+        <button class="outline-btn danger-btn" onclick="resetBudget()"><i class="ph ph-trash"></i> Reset Budget</button>
+      </div>
+
+      <div class="history-section">
+        <div class="history-header">
+          <h3><i class="ph-fill ph-clock-counter-clockwise"></i> Expense History</h3>
+          <button class="text-btn clear-btn" onclick="clearHistory()"><i class="ph ph-broom"></i> Clear History</button>
+        </div>
+        <div class="history-list">${historyHTML}</div>
+      </div>
     `;
   }
 }
@@ -548,6 +594,24 @@ window.resetExpenses = function() {
   saveData();
   updateBudgetUI();
   showToast('Expenses reset to 0.');
+}
+
+window.resetBudget = function() {
+  state.budget.limit = 0;
+  state.budget.spent = 0;
+  saveData();
+  updateBudgetUI();
+  const detailsCard = document.getElementById('budget-details-card');
+  if (detailsCard) detailsCard.classList.add('hidden');
+  document.getElementById('budget-input').value = '';
+  showToast('Budget cleared.');
+}
+
+window.clearHistory = function() {
+  state.expenseHistory = [];
+  saveData();
+  updateBudgetUI();
+  showToast('Expense history cleared.');
 }
 
 
